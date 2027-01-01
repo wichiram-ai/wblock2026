@@ -39,9 +39,9 @@ header{gap:10px 14px}label{display:flex;align-items:center;gap:9px}input[type=ra
 <script>
 "use strict";
 const TEXT={ // both languages of the page; English first, the button remembers the choice
- en:{width:"Width",length:"Length",height:"Height",ghost:"Hidden faces",tip:"Drag on a colour = turn a row · drag on empty space = change the view",
+ en:{width:"Width",length:"Length",height:"Height",ghost:"Hidden faces",tip:"Drag on a colour = turn a row · right button = turn the whole block · drag on empty space = change the view",
   mix:"Scramble",undo:"Undo",back:"Undo all",fix:"Restart",view:"Reset view",turns:n=>n+(n===1?" turn":" turns"),more:" +",less:" −",other:"ไทย"},
- th:{width:"กว้าง",length:"ยาว",height:"สูง",ghost:"เห็นหน้าหลัง",tip:"ลากบนสี = หมุนแถว · ลากที่ว่าง = หมุนมุมมอง",
+ th:{width:"กว้าง",length:"ยาว",height:"สูง",ghost:"เห็นหน้าหลัง",tip:"ลากบนสี = หมุนแถว · เมาส์ขวา = หมุนทั้งลูก · ลากที่ว่าง = หมุนมุมมอง",
   mix:"สุ่ม",undo:"ย้อน 1 ครั้ง",back:"ย้อนจนเสร็จ",fix:"เริ่มใหม่",view:"มุมเดิม",turns:n=>"หมุนไป "+n+" ครั้ง",more:" เพิ่ม",less:" ลด",other:"English"}};
 let lang="en";try{if(localStorage.wblockLang==="th")lang="th"}catch(e){}
 // Version 2 (31 Dec 2026): the rows, keys and colours of index.html (from WB2008.PAS) seen in perspective.
@@ -158,17 +158,20 @@ function pick(x,y){const L=faces(),hit=(t,F)=>{const q=quad(t,.5,F).map(scr);let
   return null}
 const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 cv.onpointerdown=e=>{if(d)return;const[x,y]=xy(e);cv.setPointerCapture(e.pointerId);
-  const h=e.button===0?pick(x,y):null,t=h&&h.t;if(t&&!idle())return;d={id:e.pointerId,x,y,t,far:h&&h.far,yaw,pit};pend=null;cv.style.cursor="grabbing"};
+  // as in WB_TOOLS.PAS (1993): the left button turns a row, the right one the whole block (Control-click on a Mac)
+  const h=pick(x,y),t=h&&h.t;if(t&&!idle())return;d={id:e.pointerId,x,y,t,from:t&&t.n.join(),all:e.button===2||e.ctrlKey,far:h&&h.far,yaw,pit};pend=null;cv.style.cursor="grabbing"};
 cv.onpointermove=e=>{if(!d||e.pointerId!==d.id){if(!d){const[x,y]=xy(e),h=pick(x,y),t=h&&h.far?h.t:null;cv.style.cursor=h?"pointer":"grab";if(t!==hover){hover=t;draw()}}return}
   const[x,y]=xy(e),dx=x-d.x,dy=y-d.y;
   if(!d.t){yaw=d.yaw-dx*.008;pit=Math.max(-1.55,Math.min(1.55,d.pit+dy*.008));settle();return}
   if(!d.m){if(Math.hypot(dx,dy)<7)return;const b=d.t.n.findIndex(v=>v);let best=-1;
     for(const a of[(b+1)%3,(b+2)%3]){const w=rot(d.t.n,a,0,1),o=quad(d.t,0)[0],at=q=>scr(d.far?fold(q,d.t,d.far):q),i=at(o.map((v,j)=>v+w[j]/2)),k=at(o.map((v,j)=>v-w[j]/2)),p=[i[0]-k[0],i[1]-k[1]],l=Math.hypot(...p);if(l<1)continue;
       const m=Math.abs(dx*p[0]+dy*p[1])/l;if(m>best){best=m;d.m={a,p:[p[0]/l,p[1]/l],k:Math.max(l,V.sc*.4)*Math.max(1,N[b]/2)}}}
-    if(!d.m)return;turn={a:d.m.a,row:(N[d.m.a]+1-d.t.p[d.m.a])/2,ang:0,drag:true}}
+    if(!d.m)return;turn={a:d.m.a,row:d.all?0:(N[d.m.a]+1-d.t.p[d.m.a])/2,ang:0,drag:true}}
   turn.ang=(dx*d.m.p[0]+dy*d.m.p[1])/d.m.k;run()};
-function up(e){if(!d||e.pointerId!==d.id)return;const m=d.m;d=null;cv.style.cursor="grab";
-  if(m&&turn){const u=step(turn.a),x=turn.ang/(u*Math.PI/2),f=Math.trunc(x),q=e.type==="pointercancel"?0:u*(Math.abs(x-f)>.28?f+Math.sign(x):f);
+function up(e){if(!d||e.pointerId!==d.id)return;const m=d.m;
+  // let go over another visible face: that is a full step, however short the way was (as in 1993)
+  const z=m&&!d.far&&e.type==="pointerup"?pick(...xy(e)):null,over=!!z&&!z.far&&z.t.n.join()!==d.from;d=null;cv.style.cursor="grab";
+  if(m&&turn){const u=step(turn.a),x=turn.ang/(u*Math.PI/2),f=Math.trunc(x),q=e.type==="pointercancel"?0:u*(Math.abs(x-f)>.28||over&&!f?f+Math.sign(x):f);
     turn.q=q;turn.to=q*Math.PI/2;turn.drag=false;run()}else show()}
 cv.onpointerup=cv.onpointercancel=up;cv.onpointerleave=()=>{if(hover&&!d){hover=null;draw()}};cv.oncontextmenu=e=>e.preventDefault();
 
