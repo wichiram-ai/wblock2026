@@ -2,10 +2,12 @@
 
 *Wacharin's block*, 2026 edition.
 
-A turning block puzzle of any size from 1×1×1 to 9×9×9, such as 3×3×4, in a single HTML file.
-Open `index.html` in a browser. There is nothing to install.
+**[▶ Play it in the browser / เล่นเกม](https://wichiram-ai.github.io/wblock2026/)**
 
-ลูกบล็อกหมุนได้ทุกขนาดตั้งแต่ 1×1×1 ถึง 9×9×9 เช่น 3×3×4 อยู่ในไฟล์ HTML ไฟล์เดียว เปิด `index.html` ในเบราว์เซอร์แล้วเล่นได้เลย
+A turning block puzzle of any size from 1×1×1 to 9×9×9, such as 3×3×4, in a single HTML file.
+It also works offline: download `index.html` and open it. There is nothing to install.
+
+ลูกบล็อกหมุนได้ทุกขนาดตั้งแต่ 1×1×1 ถึง 9×9×9 เช่น 3×3×4 อยู่ในไฟล์ HTML ไฟล์เดียว ดาวน์โหลด `index.html` ไปเปิดเล่นตอนไม่มีเน็ตก็ได้
 
 ## How to play / วิธีเล่น
 
