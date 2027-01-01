@@ -31,7 +31,8 @@ Layers that are not square turn by 180 degrees.
 - 1991–2008: Turbo Pascal versions for blocks of any size
 - 2026: this version for the browser, rebuilt from the old sources with the help of Claude
 
-The interface is in Thai.
+The interface is in English and Thai; the button at the top right switches.
+หน้าเกมมีภาษาอังกฤษและไทย สลับได้ที่ปุ่มมุมขวาบน
 
 ## License
 

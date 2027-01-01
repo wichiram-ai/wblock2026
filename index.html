@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>W Block 2026</title>
 <style>
 *{box-sizing:border-box}
@@ -20,22 +20,30 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 #n{color:#bbb;margin-left:auto}
 #tip{position:absolute;left:18px;bottom:8px;color:#999;font-size:15px;pointer-events:none}
 header{gap:10px 14px}label{display:flex;align-items:center;gap:9px}input[type=range]{width:150px;accent-color:#ff5}input[type=checkbox]{width:19px;height:19px;accent-color:#ff5}
+.opt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-left:auto}
+@media(max-width:600px){header,footer{padding:8px 12px;gap:7px 9px}header>span:not([class]){display:none}.opt{margin-left:0}input[type=range]{width:90px}#msg{min-width:100%}footer button{padding:5px 10px}#tip{left:12px;right:12px;font-size:14px}}
 </style></head><body>
 <header><h1>W Block 2026</h1>
-<span class="size" data-k="1">กว้าง <button>−</button><b></b><button>+</button></span>
+<span class="size" data-k="1"><span data-t="width"></span> <button>−</button><b></b><button>+</button></span>
 <span>×</span>
-<span class="size" data-k="0">ยาว <button>−</button><b></b><button>+</button></span>
+<span class="size" data-k="0"><span data-t="length"></span> <button>−</button><b></b><button>+</button></span>
 <span>×</span>
-<span class="size" data-k="2">สูง <button>−</button><b></b><button>+</button></span>
-<span style="display:flex;gap:16px;margin-left:auto"><label><input id="ghost" type="checkbox"> เห็นหน้าหลัง</label>
-<label>Perspective <input id="deep" type="range" min="0" max="60"></label></span>
+<span class="size" data-k="2"><span data-t="height"></span> <button>−</button><b></b><button>+</button></span>
+<span class="opt"><label><input id="ghost" type="checkbox"> <span data-t="ghost"></span></label>
+<label>Perspective <input id="deep" type="range" min="0" max="60"></label><button id="lang"></button></span>
 </header>
-<div id="wrap"><canvas id="c"></canvas><div id="tip">ลากบนสี = หมุนแถว · ลากที่ว่าง = หมุนมุมมอง</div></div>
+<div id="wrap"><canvas id="c"></canvas><div id="tip" data-t="tip"></div></div>
 <footer><span id="msg" role="status"></span>
-<button id="mix">สุ่ม</button><button id="undo">ย้อน 1 ครั้ง</button><button id="back">ย้อนจนเสร็จ</button><button id="fix">เริ่มใหม่</button><button id="view">มุมเดิม</button>
+<button id="mix" data-t="mix"></button><button id="undo" data-t="undo"></button><button id="back" data-t="back"></button><button id="fix" data-t="fix"></button><button id="view" data-t="view"></button>
 <span id="n"></span></footer>
 <script>
 "use strict";
+const TEXT={ // both languages of the page; English first, the button remembers the choice
+ en:{width:"Width",length:"Length",height:"Height",ghost:"Hidden faces",tip:"Drag on a colour = turn a row · drag on empty space = change the view",
+  mix:"Scramble",undo:"Undo",back:"Undo all",fix:"Restart",view:"Reset view",turns:n=>n+(n===1?" turn":" turns"),more:" +",less:" −",other:"ไทย"},
+ th:{width:"กว้าง",length:"ยาว",height:"สูง",ghost:"เห็นหน้าหลัง",tip:"ลากบนสี = หมุนแถว · ลากที่ว่าง = หมุนมุมมอง",
+  mix:"สุ่ม",undo:"ย้อน 1 ครั้ง",back:"ย้อนจนเสร็จ",fix:"เริ่มใหม่",view:"มุมเดิม",turns:n=>"หมุนไป "+n+" ครั้ง",more:" เพิ่ม",less:" ลด",other:"English"}};
+let lang="en";try{if(localStorage.wblockLang==="th")lang="th"}catch(e){}
 // Version 2 (31 Dec 2026): the rows, keys and colours of index.html (from WB2008.PAS) seen in perspective.
 // Same axes as WB2008.PAS: x to the lower left, y to the lower right, z up.
 // Sizes: N[0]=r (right length), N[1]=L (left length), N[2]=h (height).
@@ -112,12 +120,12 @@ function draw(){
     for(const t of S)if(own(t,s)&&front(f(t.p.map((x,i)=>(x+t.n[i])/2)),f(t.n)))poly(quad(t,.465).map(f),t.c)}
   if(ghosts&&gv>0){g.globalAlpha=gv;g.lineJoin="round"; // the block itself is outlined, as in the 1990 picture
     for(const F of faces()){const u=(F.a+1)%3,v=(F.a+2)%3;g.beginPath();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach((d,i)=>{const p=[0,0,0];p[F.a]=F.s*N[F.a]/2;p[u]=d[0]*N[u]/2;p[v]=d[1]*N[v]/2;const q=scr(p);i?g.lineTo(...q):g.moveTo(...q)});g.closePath();for(const[c,w]of[["#000",7],["#ddd",2.2]]){g.strokeStyle=c;g.lineWidth=w;g.stroke()}}g.globalAlpha=1}
-  if(ghosts&&gv===1&&hover&&!seen(hover)){g.lineJoin="round"; // white frame on both copies of the cell under the pointer, as in เห็นหน้าหลัง.html
+  if(ghosts&&gv===1&&hover&&!seen(hover)){g.lineJoin="round"; // white frame on both copies of the cell under the pointer, as in the 2026 remake of W_CUBE.BAS
     for(const F of beside(hover,faces())){g.beginPath();quad(hover,.47,F).forEach((p,i)=>{const q=scr(p);i?g.lineTo(...q):g.moveTo(...q)});g.closePath();for(const[c,w]of[["#000",9],["#fff",4]]){g.strokeStyle=c;g.lineWidth=w;g.stroke()}}}
 }
 function info(){
   document.querySelectorAll(".size").forEach(e=>e.querySelector("b").textContent=N[e.dataset.k]);
-  $("n").textContent="หมุนไป "+hist.length+" ครั้ง";
+  $("n").textContent=TEXT[lang].turns(hist.length);
   const busy=!!queue.length;$("undo").disabled=$("back").disabled=!hist.length||busy;
   $("msg").textContent=pend?"turn("+(pend[0]+1)+", ROW All ESC":mixed&&solved()?"Correct!":"turn( DIRECTION 1-6"}
 function show(){draw();info()}
@@ -179,12 +187,16 @@ $("mix").onclick=mix;$("undo").onclick=()=>undo();$("back").onclick=()=>undo(tru
 $("view").onclick=()=>{yaw=Y0;pit=P0;settle()};
 $("deep").value=deep;$("deep").oninput=e=>{deep=+e.target.value;settle();save()};$("ghost").onchange=e=>{ghosts=e.target.checked;settle();save();e.target.blur()};
 document.querySelectorAll(".size").forEach(e=>{const k=+e.dataset.k,b=e.querySelectorAll("button");
-  [-1,1].forEach((s,i)=>{b[i].setAttribute("aria-label",e.firstChild.textContent.trim()+(s>0?" เพิ่ม":" ลด"));
-    b[i].onclick=()=>{const v=N[k]+s;if(v<1||v>MAX)return;N[k]=v;correct();fit();save()}})});
+  [-1,1].forEach((s,i)=>{b[i].onclick=()=>{const v=N[k]+s;if(v<1||v>MAX)return;N[k]=v;correct();fit();save()}})});
+function speak(){const T=TEXT[lang];document.documentElement.lang=lang;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[e.dataset.t]);
+  document.querySelectorAll(".size").forEach(e=>{const w=e.querySelector("[data-t]").textContent,b=e.querySelectorAll("button");b[0].setAttribute("aria-label",w+T.less);b[1].setAttribute("aria-label",w+T.more)});
+  $("lang").textContent=T.other;$("lang").lang=lang==="en"?"th":"en"}
+$("lang").onclick=e=>{lang=lang==="en"?"th":"en";try{localStorage.wblockLang=lang}catch(x){}speak();info();e.target.blur()};
 function fit(){const r=cv.getBoundingClientRect(),z=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*z;cv.height=H*z;g.setTransform(z,0,0,z,0,0);
   V=aim();V=aim();show()}
 function save(){try{localStorage.wblock3=JSON.stringify({N,S,hist,mixed,deep,ghosts})}catch(e){}}
-correct();
+speak();correct();
 try{const o=JSON.parse(localStorage.wblock3||"null");if(o&&o.S&&o.S.length===2*(o.N[0]*o.N[1]+o.N[1]*o.N[2]+o.N[0]*o.N[2])){N=o.N;S=o.S;hist=o.hist;mixed=o.mixed;deep=o.deep;ghosts=o.ghosts}}catch(e){}
 $("deep").value=deep;$("ghost").checked=ghosts;new ResizeObserver(fit).observe($("wrap"));
 
