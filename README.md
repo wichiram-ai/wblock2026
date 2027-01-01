@@ -31,7 +31,7 @@ Layers that are not square turn by 180 degrees.
 
 - 1989: the layout with hidden faces drawn twice, in the author's high school project on a 5×5×5 cube
 - 1990: QuickBASIC programs using that layout
-- 1991–2008: Turbo Pascal versions for blocks of any size
+- 1991: Turbo Pascal version for blocks of any size
 - 2026: this version for the browser, rebuilt from the old sources with the help of Claude
 
 The interface is in English and Thai; the button at the top right switches.
