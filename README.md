@@ -14,8 +14,8 @@ It also works offline: download `index.html` and open it. There is nothing to in
 | | |
 |---|---|
 | Drag on a colour / ลากบนสี | turn a row / หมุนแถว |
-| Right-drag on a colour (or Control-drag) / ลากบนสีด้วยเมาส์ขวา | turn the whole block / หมุนทั้งลูก |
-| Drag on empty space / ลากที่ว่าง | change the view / หมุนมุมมอง |
+| Drag with the right button, anywhere, also on a colour / ลากด้วยเมาส์ขวาตรงไหนก็ได้ รวมทั้งบนสี | turn the whole block to see it from another side / หมุนทั้งลูกไปดูด้านอื่น |
+| Drag on empty space, or Control-drag / ลากที่ว่าง หรือกด Control แล้วลาก | the same / เหมือนเมาส์ขวา |
 | `1`–`6`, then a row number or `A` | turn by keyboard: direction, then row or all / เลือกทิศ แล้วเลือกแถวหรือทุกแถว |
 | `R` | one random turn / หมุนสุ่ม 1 ครั้ง |
 | `Z` or Backspace | undo / ย้อน |
